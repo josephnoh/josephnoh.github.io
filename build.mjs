@@ -45,17 +45,17 @@ cal.weeks.forEach((w, i) => {
   const changed = i > 0 && m !== +cal.weeks[i - 1].contributionDays[0].date.slice(5, 7) - 1;
   if (changed && i - last > 2 && i < cal.weeks.length - 1) {
     last = i;
-    labels += `<text x="${X0 + i * S}" y="12"><tspan lang="ko">${m + 1}월</tspan><tspan lang="en">${EN[m]}</tspan></text>`;
+    labels += `<text x="${X0 + i * S}" y="12">${EN[m]}</text>`;
   }
   for (const d of w.contributionDays) cells += `<rect class="l${LEVEL[d.contributionLevel] ?? 0}" x="${X0 + i * S}" y="${Y0 + d.weekday * S}" width="11" height="11" rx="2" data-d="${d.date}" data-n="${d.contributionCount}"/>`;
 });
-for (const [k, ko, en] of [[1, "월", "Mon"], [3, "수", "Wed"], [5, "금", "Fri"]]) labels += `<text x="0" y="${Y0 + k * S + 9}"><tspan lang="ko">${ko}</tspan><tspan lang="en">${en}</tspan></text>`;
+for (const [k, en] of [[1, "Mon"], [3, "Wed"], [5, "Fri"]]) labels += `<text x="0" y="${Y0 + k * S + 9}">${en}</text>`;
 const W = X0 + cal.weeks.length * S, H = Y0 + 7 * S;
 
 // 표로 보기: 달마다 합계
 const months = {};
 for (const d of days) months[d.date.slice(0, 7)] = (months[d.date.slice(0, 7)] ?? 0) + d.contributionCount;
-const rows = Object.entries(months).reverse().map(([m, n]) => `<tr><td>${m}</td><td>${n.toLocaleString("en-US")}</td></tr>`).join("");
+const rows = Object.entries(months).reverse().map(([m, n]) => `<tr><td>${EN[+m.slice(5) - 1]} ${m.slice(0, 4)}</td><td>${n.toLocaleString("en-US")}</td></tr>`).join("");
 
 const total = cal.totalContributions.toLocaleString("en-US");
 const active = days.filter((d) => d.contributionCount > 0).length;
@@ -72,7 +72,7 @@ const icon = (href, name, d) => `<a href="${href}" target="_blank" rel="noopener
 const v = {
   NAME: esc(c.name),
   LINKS: icon(gh, "GitHub", ICON.github) + (link(c.linkedin) ? icon(link(c.linkedin), "LinkedIn", ICON.linkedin) : ""),
-  REPOS: repos ? `<p class="more"><span lang="ko">저장소 ${repos.pub + repos.priv}개 (공개 ${repos.pub}, 비공개 ${repos.priv})</span><span lang="en">${repos.pub + repos.priv} repositories (${repos.pub} public, ${repos.priv} private)</span></p>` : "",
+  REPOS: repos ? `<p class="more">${repos.pub + repos.priv} repositories (${repos.pub} public, ${repos.priv} private)</p>` : "",
   TOTAL: total, ACTIVE: String(active), WEEK: String(week), AT: at,
   GRAPH: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${total} contributions in the last year">${labels}${cells}</svg>`,
   ROWS: rows,

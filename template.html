@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-lang="ko" lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,8 +17,6 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:16p
 h1{font-size:34px;line-height:1.2;margin:0;letter-spacing:-.02em}
 a{color:var(--link);text-underline-offset:3px}
 .links{display:flex;gap:22px;margin-top:16px}.links a{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}.links a:hover{color:var(--link);text-decoration:underline}
-.sw button{font:inherit;font-size:13px;background:none;border:0;color:var(--sub);cursor:pointer;padding:6px 8px}
-.sw button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 section{margin-top:48px}
 .total{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .total b{font-size:64px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -33,8 +31,7 @@ rect:hover{stroke:var(--ink);stroke-width:1.5}
 details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--sub)}
 table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}td,th{padding:4px 28px 4px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}td:last-child{text-align:right;padding-right:0}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 9px;border-radius:5px;white-space:nowrap;visibility:hidden}
-html[data-lang=ko] body [lang=en],html[data-lang=en] body [lang=ko]{display:none}
-a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px}
 @media(max-width:520px){main{padding:32px 18px 56px}h1{font-size:28px}.total b{font-size:52px}}
 </style>
 </head>
@@ -42,27 +39,24 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 <main>
 <header>
   <div><h1>{{NAME}}</h1><div class="links">{{LINKS}}</div></div>
-  <div class="sw"><button type="button" data-to="ko">한국어</button><button type="button" data-to="en">English</button></div>
 </header>
 <section>
-  <div class="total"><b>{{TOTAL}}</b><span><span lang="ko">최근 1년 동안의 GitHub 활동</span><span lang="en">GitHub contributions in the last year</span></span></div>
-  <p class="more"><span lang="ko">활동한 날 {{ACTIVE}}일, 최근 7일 {{WEEK}}건</span><span lang="en">Active on {{ACTIVE}} days, {{WEEK}} in the last 7 days</span></p>
+  <div class="total"><b>{{TOTAL}}</b><span>GitHub contributions in the last year</span></div>
+  <p class="more">Active on {{ACTIVE}} days, {{WEEK}} in the last 7 days</p>
   {{REPOS}}
   <div class="graph" tabindex="0" role="group" aria-label="GitHub contributions">{{GRAPH}}</div>
   <div class="foot">
-    <span><span lang="ko">마지막 갱신</span><span lang="en">Last updated</span> <time datetime="{{AT}}">{{AT}}</time></span>
-    <span class="key"><span lang="ko">적음</span><span lang="en">Less</span><i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i><span lang="ko">많음</span><span lang="en">More</span></span>
+    <span>Last updated <time datetime="{{AT}}">{{AT}}</time></span>
+    <span class="key">Less<i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i>More</span>
   </div>
-  <details><summary><span lang="ko">달마다 보기</span><span lang="en">View by month</span></summary><table><tbody>{{ROWS}}</tbody></table></details>
+  <details><summary>View by month</summary><table><tbody>{{ROWS}}</tbody></table></details>
 </section>
 </main>
 <div id="tip"></div>
 <script>
-const root=document.documentElement,btn=[...document.querySelectorAll("[data-to]")],time=document.querySelector("time");
-function lang(l){root.dataset.lang=root.lang=l;btn.forEach(b=>b.setAttribute("aria-pressed",b.dataset.to===l));time.textContent=new Date(time.dateTime).toLocaleString(l==="ko"?"ko-KR":"en-US",{dateStyle:"medium",timeStyle:"short"})}
-lang((navigator.language||"").startsWith("ko")?"ko":"en");btn.forEach(b=>b.onclick=()=>lang(b.dataset.to));
+const time=document.querySelector("time");time.textContent=new Date(time.dateTime).toLocaleString("en-US",{dateStyle:"medium",timeStyle:"short"});
 const g=document.querySelector(".graph"),tip=document.getElementById("tip");g.scrollLeft=g.scrollWidth;
-g.addEventListener("pointermove",e=>{const r=e.target.closest("rect");if(!r)return tip.style.visibility="hidden";const {d,n}=r.dataset;tip.textContent=root.lang==="ko"?`${d} · ${n}건`:`${d} · ${n} contribution${n==="1"?"":"s"}`;const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX-w/2))+"px";tip.style.top=e.clientY-38+"px";tip.style.visibility="visible"});
+g.addEventListener("pointermove",e=>{const r=e.target.closest("rect");if(!r)return tip.style.visibility="hidden";const {d,n}=r.dataset;tip.textContent=`${new Date(d+"T00:00").toLocaleDateString("en-US",{dateStyle:"medium"})} · ${n} contribution${n==="1"?"":"s"}`;const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX-w/2))+"px";tip.style.top=e.clientY-38+"px";tip.style.visibility="visible"});
 g.addEventListener("pointerleave",()=>tip.style.visibility="hidden");
 </script>
 </body>
