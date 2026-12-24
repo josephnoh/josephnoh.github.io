@@ -31,6 +31,12 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+      # 방금 올린 파일을 GitHub 가 바로 찾지 못할 때가 있어 한 번 더 시도한다
+      - if: steps.deploy.outcome == 'failure'
+        run: sleep 20
+      - if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v5
       - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
         env:
           GH_TOKEN: ${{ github.token }}
