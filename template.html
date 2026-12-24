@@ -1,0 +1,69 @@
+<!doctype html>
+<html data-lang="ko" lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="{{NAME}} · GitHub activity">
+<title>{{NAME}}</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#fff;--ink:#1c2321;--sub:#5d6966;--line:#dfe5e3;--link:#13683f;--l0:#e9eeec;--l1:#a9dcbb;--l2:#5fbd82;--l3:#2b8f56;--l4:#125c35;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111615;--ink:#e6ecea;--sub:#9aa7a3;--line:#29322f;--link:#6fce96;--l0:#1f2725;--l1:#174a30;--l2:#23764a;--l3:#37a869;--l4:#7be0a3}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif}
+main{max-width:860px;margin:0 auto;padding:56px 24px 72px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:34px;line-height:1.2;margin:0;letter-spacing:-.02em}
+a{color:var(--link);text-underline-offset:3px}
+.links{display:flex;gap:22px;margin-top:16px}.links a{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}.links a:hover{color:var(--link);text-decoration:underline}
+.sw button{font:inherit;font-size:13px;background:none;border:0;color:var(--sub);cursor:pointer;padding:6px 8px}
+.sw button[aria-pressed=true]{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+section{margin-top:48px}
+.total{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.total b{font-size:64px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.more{color:var(--sub);margin:10px 0 0}.more+.more{margin-top:2px}
+.graph{overflow-x:auto;margin-top:22px;padding-bottom:6px}
+svg{display:block}
+svg text{font-size:11px;fill:var(--sub)}
+.l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}
+rect:hover{stroke:var(--ink);stroke-width:1.5}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-top:8px}
+.key{display:flex;align-items:center;gap:4px}.key i{width:11px;height:11px;border-radius:2px;display:inline-block}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--sub)}
+table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}td,th{padding:4px 28px 4px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}td:last-child{text-align:right;padding-right:0}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 9px;border-radius:5px;white-space:nowrap;visibility:hidden}
+html[data-lang=ko] body [lang=en],html[data-lang=en] body [lang=ko]{display:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+@media(max-width:520px){main{padding:32px 18px 56px}h1{font-size:28px}.total b{font-size:52px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>{{NAME}}</h1><div class="links">{{LINKS}}</div></div>
+  <div class="sw"><button type="button" data-to="ko">한국어</button><button type="button" data-to="en">English</button></div>
+</header>
+<section>
+  <div class="total"><b>{{TOTAL}}</b><span><span lang="ko">최근 1년 동안의 GitHub 활동</span><span lang="en">GitHub contributions in the last year</span></span></div>
+  <p class="more"><span lang="ko">활동한 날 {{ACTIVE}}일, 최근 7일 {{WEEK}}건</span><span lang="en">Active on {{ACTIVE}} days, {{WEEK}} in the last 7 days</span></p>
+  {{REPOS}}
+  <div class="graph" tabindex="0" role="group" aria-label="GitHub contributions">{{GRAPH}}</div>
+  <div class="foot">
+    <span><span lang="ko">마지막 갱신</span><span lang="en">Last updated</span> <time datetime="{{AT}}">{{AT}}</time></span>
+    <span class="key"><span lang="ko">적음</span><span lang="en">Less</span><i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i><span lang="ko">많음</span><span lang="en">More</span></span>
+  </div>
+  <details><summary><span lang="ko">달마다 보기</span><span lang="en">View by month</span></summary><table><tbody>{{ROWS}}</tbody></table></details>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const root=document.documentElement,btn=[...document.querySelectorAll("[data-to]")],time=document.querySelector("time");
+function lang(l){root.dataset.lang=root.lang=l;btn.forEach(b=>b.setAttribute("aria-pressed",b.dataset.to===l));time.textContent=new Date(time.dateTime).toLocaleString(l==="ko"?"ko-KR":"en-US",{dateStyle:"medium",timeStyle:"short"})}
+lang((navigator.language||"").startsWith("ko")?"ko":"en");btn.forEach(b=>b.onclick=()=>lang(b.dataset.to));
+const g=document.querySelector(".graph"),tip=document.getElementById("tip");g.scrollLeft=g.scrollWidth;
+g.addEventListener("pointermove",e=>{const r=e.target.closest("rect");if(!r)return tip.style.visibility="hidden";const {d,n}=r.dataset;tip.textContent=root.lang==="ko"?`${d} · ${n}건`:`${d} · ${n} contribution${n==="1"?"":"s"}`;const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX-w/2))+"px";tip.style.top=e.clientY-38+"px";tip.style.visibility="visible"});
+g.addEventListener("pointerleave",()=>tip.style.visibility="hidden");
+</script>
+</body>
+</html>
