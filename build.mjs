@@ -77,6 +77,13 @@ const v = {
   GRAPH: `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${total} contributions in the last year">${labels}${cells}</svg>`,
   ROWS: rows,
 };
+// 출장 지도: trips.json 에는 지역 이름과 연·월만 적는다. 이 저장소는 공개이므로 정확한 위치나 날짜는 넣지 않는다. 기본은 서울 왕복이고, 첫 지역이 "=" 로 시작하면 적힌 경로 그대로 움직인다. 해안선(land.txt)은 Natural Earth(퍼블릭 도메인)
+const trips = JSON.parse(readFileSync("trips.json", "utf8"));
+for (const [m, k, ...s] of trips.trips) if (!["business", "personal"].includes(k) || !/^\d{4}-(0[1-9]|1[0-2])(\/\d{4}-(0[1-9]|1[0-2]))?$/.test(m) || !s.length || s.some((x) => !trips.places[x.replace(/^=/, "")])) throw new Error(`trips.json 확인: ${m} ${s}`);
+v.LAND = readFileSync("land.txt", "utf8").trim();
+v.TRIPS = JSON.stringify(trips).replace(/</g, "\\u003c");
+v.TRIPJS = readFileSync("trips.js", "utf8");
+v.TRIPROWS = [...trips.trips].reverse().map(([m, k, ...s]) => `<tr data-k="${k}"><td>${m.split("/").map((x) => `${EN[+x.slice(5) - 1]} ${x.slice(0, 4)}`).join(" – ")}</td><td>${s.map((x) => esc(x.replace(/^=/, ""))).join(" → ")}</td><td>${k === "business" ? "Business" : "Personal"}</td></tr>`).join("");
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/index.html", readFileSync("template.html", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => v[k]));
 console.log(`완성: 최근 1년 ${total}건, ${at}`);
