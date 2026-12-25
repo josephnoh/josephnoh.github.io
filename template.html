@@ -8,8 +8,8 @@
 <title>{{NAME}}</title>
 <link rel="icon" href="data:,">
 <style>
-:root{--bg:#fff;--ink:#1c2321;--sub:#5d6966;--line:#dfe5e3;--link:#13683f;--l0:#e9eeec;--l1:#a9dcbb;--l2:#5fbd82;--l3:#2b8f56;--l4:#125c35;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#111615;--ink:#e6ecea;--sub:#9aa7a3;--line:#29322f;--link:#6fce96;--l0:#1f2725;--l1:#174a30;--l2:#23764a;--l3:#37a869;--l4:#7be0a3}}
+:root{--bg:#fff;--ink:#1c2321;--sub:#5d6966;--line:#dfe5e3;--link:#13683f;--l0:#e9eeec;--l1:#a9dcbb;--l2:#5fbd82;--l3:#2b8f56;--l4:#125c35;--biz:#13683f;--per:#8a4fd0;--land:#8fa39b;--sea:#f4f8f6;--air:#13683f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#111615;--ink:#e6ecea;--sub:#9aa7a3;--line:#29322f;--link:#6fce96;--l0:#1f2725;--l1:#174a30;--l2:#23764a;--l3:#37a869;--l4:#7be0a3;--biz:#37a869;--per:#9a78ea;--land:#5d736a;--sea:#161d1b;--air:#37a869}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Noto Sans KR",sans-serif}
 main{max-width:860px;margin:0 auto;padding:56px 24px 72px}
@@ -23,7 +23,7 @@ section{margin-top:48px}
 .more{color:var(--sub);margin:10px 0 0}.more+.more{margin-top:2px}
 .graph{overflow-x:auto;margin-top:22px;padding-bottom:6px}
 svg{display:block}
-svg text{font-size:11px;fill:var(--sub)}
+.graph svg text{font-size:11px;fill:var(--sub)}
 .l0{fill:var(--l0)}.l1{fill:var(--l1)}.l2{fill:var(--l2)}.l3{fill:var(--l3)}.l4{fill:var(--l4)}
 rect:hover{stroke:var(--ink);stroke-width:1.5}
 .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--sub);font-size:13px;margin-top:8px}
@@ -31,8 +31,21 @@ rect:hover{stroke:var(--ink);stroke-width:1.5}
 details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--sub)}
 table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}td,th{padding:4px 28px 4px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}td:last-child{text-align:right;padding-right:0}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:4px 9px;border-radius:5px;white-space:nowrap;visibility:hidden}
-a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px}
-@media(max-width:520px){main{padding:32px 18px 56px}h1{font-size:28px}.total b{font-size:52px}}
+h2{font-size:20px;margin:0}
+#map{position:relative;height:460px;margin-top:8px;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-mask:linear-gradient(90deg,#0000,#000 28px calc(100% - 28px),#0000),linear-gradient(#0000,#000 28px calc(100% - 28px),#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 28px calc(100% - 28px),#0000) intersect,linear-gradient(#0000,#000 28px calc(100% - 28px),#0000)}#map.drag{cursor:grabbing}
+#map canvas,#map svg{position:absolute;inset:0;width:100%;height:100%}#map svg{user-select:none;-webkit-user-select:none}
+.dot{fill:var(--biz);stroke:var(--bg);stroke-width:1.5}.dot.personal{fill:var(--per)}.dot.both{stroke:var(--per);stroke-width:2.5}.dot.home{fill:var(--ink)}.name{font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.me circle{fill:var(--ink)}.me circle+circle{fill:none;stroke:var(--ink);opacity:.35;stroke-width:4}
+.trip{display:flex;align-items:flex-start;gap:14px;margin-top:6px;min-height:58px}.trip p{margin:0;min-width:0;flex:1;line-height:1.45}.trip #when{display:block;font-size:20px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.trip #where{color:var(--sub)}
+#play{font:inherit;font-size:14px;width:68px;padding:4px 0;border:1px solid var(--line);border-radius:6px;background:none;color:var(--ink);cursor:pointer}#play:hover{border-color:var(--link);color:var(--link)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#kinds{display:flex;gap:4px}#kinds button{font:inherit;font-size:14px;padding:3px 11px;border:1px solid transparent;border-radius:6px;background:none;color:var(--sub);cursor:pointer;display:inline-flex;align-items:center;gap:7px}#kinds button:hover{color:var(--ink)}#kinds button[aria-pressed=true]{border-color:var(--line);color:var(--ink);font-weight:600}
+#kinds i{width:16px;border-top:3px solid var(--biz)}#kinds i.p{border-top:3px dashed var(--per)}
+#line{position:relative;height:50px;margin-top:12px}.ticks i{position:absolute;top:4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--biz);opacity:.28}.ticks i.personal{background:var(--per)}.ticks i.on{opacity:1}.ticks i.now{top:0;height:26px}
+.years span{position:absolute;top:30px;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;transform:translateX(-2px)}
+#bar{position:absolute;inset:0 0 auto;width:100%;height:28px;margin:0;opacity:0;cursor:pointer}#line:focus-within:has(#bar:focus-visible){outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
+#trips td:last-child{text-align:left}
+#play:focus-visible,#kinds button:focus-visible,#bar:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+@media(max-width:520px){#map{height:360px}main{padding:32px 18px 56px}h1{font-size:28px}.total b{font-size:52px}}
 </style>
 </head>
 <body>
@@ -51,6 +64,13 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
   </div>
   <details><summary>View by month</summary><table><tbody>{{ROWS}}</tbody></table></details>
 </section>
+<section id="trips" hidden>
+  <div class="top"><h2>Trips</h2><div id="kinds" role="group" aria-label="Show trips"><button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="business" aria-pressed="false"><i class="b"></i>Business</button><button type="button" data-k="personal" aria-pressed="false"><i class="p"></i>Personal</button></div></div>
+  <div id="map"><canvas></canvas><svg role="img" aria-label="Globe with trips from Seoul"><g class="dots"></g><g class="me"><circle r="4.5"/><circle r="8"/></g></svg></div>
+  <div id="line"><div class="ticks" aria-hidden="true"></div><div class="years" aria-hidden="true"></div><input id="bar" type="range" min="0" step="1" aria-label="Trip"></div>
+  <div class="trip"><p><span id="when"></span><span id="where"></span></p><button id="play" type="button">Play</button></div>
+  <details><summary>View as list</summary><table><tbody>{{TRIPROWS}}</tbody></table></details>
+</section>
 </main>
 <div id="tip"></div>
 <script>
@@ -59,5 +79,8 @@ const g=document.querySelector(".graph"),tip=document.getElementById("tip");g.sc
 g.addEventListener("pointermove",e=>{const r=e.target.closest("rect");if(!r)return tip.style.visibility="hidden";const {d,n}=r.dataset;tip.textContent=`${new Date(d+"T00:00").toLocaleDateString("en-US",{dateStyle:"medium"})} · ${n} contribution${n==="1"?"":"s"}`;const w=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX-w/2))+"px";tip.style.top=e.clientY-38+"px";tip.style.visibility="visible"});
 g.addEventListener("pointerleave",()=>tip.style.visibility="hidden");
 </script>
+<script type="text/plain" id="land">{{LAND}}</script>
+<script type="application/json" id="trips-data">{{TRIPS}}</script>
+<script>{{TRIPJS}}</script>
 </body>
 </html>
