@@ -22,6 +22,9 @@
     "Da Nang": [108.23, 16.0, "r"],
     "Okinawa": [127.8, 26.4, "r"],
     "London": [-0.12, 51.5, "t"],
+    "Edinburgh": [-3.19, 55.95, "r"],
+    "Glasgow": [-4.25, 55.86, "l"],
+    "Loch Ness": [-4.45, 57.3, "t"],
     "Hong Kong": [114.17, 22.3, "r"],
     "Tokyo": [139.7, 35.7, "r"],
     "Madrid": [-3.7, 40.42, "t"],
@@ -36,6 +39,7 @@
   "trips": [
     ["2007-09", "personal", "=Seoul", "Hong Kong", "London"],
     ["2007-12/2008-01", "personal", "=London", "Madrid", "Malaga", "Granada", "Barcelona", "Paris", "London"],
+    ["2008-02", "personal", "=London", "Edinburgh", "Glasgow", "Loch Ness", "London"],
     ["2008-05", "personal", "=London", "Hamburg", "London"],
     ["2008-06", "personal", "=London", "Rome", "Naples", "Rome", "Interlaken", "Paris", "London"],
     ["2008-08", "personal", "=London", "Tokyo", "Seoul"],
