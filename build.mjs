@@ -89,6 +89,7 @@ v.TRIPROWS = [...trips.trips].reverse().map(([m, k, ...s]) => `<tr data-k="${k}"
 const fw = JSON.parse(readFileSync("firmware.json", "utf8"));
 const n = (x) => x.toLocaleString("en-US"), sum = (k) => fw.years.reduce((a, y) => a + y[k], 0);
 if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(fw.asOf) || fw.years.some((y) => !Number.isInteger(y.updates) || !Number.isInteger(y.devices))) throw new Error("firmware.json 확인");
+v.FWJOBS = n(sum("updates"));
 v.FWDEVICES = n(sum("devices"));
 v.FWASOF = `${EN[+fw.asOf.slice(5) - 1]} ${fw.asOf.slice(0, 4)}`;
 v.FWROWS = [...fw.years.map((y) => [esc(y.label), y.updates, y.devices]), ["Total", sum("updates"), sum("devices")]].map(([l, u, d]) => `<tr><th scope="row">${l}</th><td>${n(u)}</td><td>${n(d)}</td></tr>`).join("");
