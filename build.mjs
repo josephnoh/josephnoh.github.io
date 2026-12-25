@@ -85,6 +85,13 @@ v.LAND = readFileSync("land.txt", "utf8").trim();
 v.TRIPS = JSON.stringify(trips).replace(/</g, "\\u003c");
 v.TRIPJS = readFileSync("trips.js", "utf8");
 v.TRIPROWS = [...trips.trips].reverse().map(([m, k, ...s]) => `<tr data-k="${k}"><td>${m.split("/").map((x) => `${EN[+x.slice(5) - 1]} ${x.slice(0, 4)}`).join(" – ")}</td><td>${s.map((x) => esc(x.replace(/^=/, ""))).join(" → ")}</td><td>${k === "business" ? "Business" : "Personal"}</td></tr>`).join("");
+// 펌웨어 업데이트 실적: firmware.json 의 연도별 합계만 보여 준다. 자동으로 바뀌지 않으므로 숫자는 직접 고친다
+const fw = JSON.parse(readFileSync("firmware.json", "utf8"));
+const n = (x) => x.toLocaleString("en-US"), sum = (k) => fw.years.reduce((a, y) => a + y[k], 0);
+if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(fw.asOf) || fw.years.some((y) => !Number.isInteger(y.updates) || !Number.isInteger(y.devices))) throw new Error("firmware.json 확인");
+v.FWDEVICES = n(sum("devices"));
+v.FWASOF = `${EN[+fw.asOf.slice(5) - 1]} ${fw.asOf.slice(0, 4)}`;
+v.FWROWS = [...fw.years.map((y) => [esc(y.label), y.updates, y.devices]), ["Total", sum("updates"), sum("devices")]].map(([l, u, d]) => `<tr><th scope="row">${l}</th><td>${n(u)}</td><td>${n(d)}</td></tr>`).join("");
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/index.html", readFileSync("template.html", "utf8").replace(/\{\{([A-Z]+)\}\}/g, (_, k) => v[k]));
 console.log(`완성: 최근 1년 ${total}건, ${at}`);

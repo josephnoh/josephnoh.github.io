@@ -1,0 +1,7 @@
+{
+  "asOf": "2026-12",
+  "years": [
+    { "label": "2025 (from Sep)", "updates": 5811, "devices": 166986 },
+    { "label": "2026", "updates": 18233, "devices": 459424 }
+  ]
+}
