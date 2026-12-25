@@ -70,7 +70,7 @@ h2{font-size:20px;margin:0}
   <h2>Firmware updates</h2>
   <div class="total"><p><b>{{FWJOBS}}</b><span>update jobs run</span></p><p><b>{{FWDEVICES}}</b><span>devices in total, repeats included</span></p></div>
   <table><thead><tr><th scope="col">Year</th><th scope="col">Update jobs</th><th scope="col">Devices</th></tr></thead><tbody>{{FWROWS}}</tbody></table>
-  <p class="note">A device is counted each time an update is attempted on it. As of {{FWASOF}}.</p>
+  <p class="note">Counts only jobs recorded in the admin console. Updates run directly on the server and separate automated jobs are not included. A device is counted each time an update is attempted on it. As of {{FWASOF}}.</p>
 </section>
 <section id="trips" hidden>
   <div class="top"><h2>Trips</h2><div id="kinds" role="group" aria-label="Show trips"><button type="button" data-k="all" aria-pressed="true">All</button><button type="button" data-k="business" aria-pressed="false"><i class="b"></i>Business</button><button type="button" data-k="personal" aria-pressed="false"><i class="p"></i>Personal</button></div></div>
