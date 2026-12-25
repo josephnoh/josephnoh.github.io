@@ -30,7 +30,7 @@ for(const p of Object.values(P)){p.c=el("circle","dot",gDot);p.t=el("text","name
 const month=m=>m.split("/").map(x=>new Date(x+"-15T00:00").toLocaleDateString("en-US",{month:"short",year:"numeric"})).join(" – ");
 
 // 시점: 여행지는 비스듬히 내려다봐서 경로가 솟아 보이게 하고, 전체 보기는 지구 한 바퀴를 담는다
-let W=0,H=0,cam=null,goal=null,cur=0,leg=0,f=0,raw=0,playing=false,last=0,hold=0,live=false,manual=false,touched=false,col={};
+let W=0,H=0,cam=null,goal=null,cur=0,leg=0,f=0,raw=0,playing=false,last=0,hold=0,live=false,manual=false,touched=false,paused=false,col={};
 const axes=c=>{const a=c.lo*D,b=c.la*D;return{r:[-sin(a),cos(a),0],u:[-sin(b)*cos(a),-sin(b)*sin(a),cos(b)],f:[cos(b)*cos(a),cos(b)*sin(a),sin(b)]}};
 const see=c=>{const m=axes(c);return v=>{const x=dot(m.r,v),y=dot(m.u,v),z=dot(m.f,v);return[W/2+(x-c.x)*c.R,H/2-(y-c.y)*c.R,z,z>0||x*x+y*y>1]}};
 function aim(){
@@ -103,16 +103,20 @@ const wake=()=>{if(!live){live=true;last=performance.now();requestAnimationFrame
 function size(){W=box.clientWidth;H=box.clientHeight;const r=min(2,devicePixelRatio||1);cv.width=W*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);svg.setAttribute("viewBox",`0 0 ${W} ${H}`);manual=false;goal=aim();cam={...goal};lv=-1;layout(goal);draw();label()}
 function label(){let y="",x=-99;years.replaceChildren(...trips.flatMap((t,i)=>{const n=t.m.slice(0,4),at=8+(W-16)*i/trips.length;if(n===y||(y=n,at-x<38)||at>W-30)return[];x=at;const e=document.createElement("span");e.textContent=n;e.style.left=pos(i);return[e]}))}
 const start=()=>{if(mode())go(0);manual=false;playing=true;say();wake()};
-btn.onclick=()=>{touched=true;if(playing){playing=false;say()}else start()};
-bar.oninput=()=>{touched=true;playing=false;go(+bar.value,true);wake()};
+btn.onclick=()=>{touched=true;paused=false;if(playing){playing=false;say()}else start()};
+bar.oninput=()=>{touched=true;paused=false;playing=false;go(+bar.value,true);wake()};
 const tabs=[...document.querySelectorAll("#kinds button")];
-tabs.forEach(b=>b.onclick=()=>{touched=true;playing=false;pick(b.dataset.k);tabs.forEach(x=>x.setAttribute("aria-pressed",x===b));for(const r of document.querySelectorAll("#trips tr[data-k]"))r.hidden=kind!=="all"&&r.dataset.k!==kind;bar.max=trips.length;go(trips.length);label();wake()});
+tabs.forEach(b=>b.onclick=()=>{touched=true;paused=false;playing=false;pick(b.dataset.k);tabs.forEach(x=>x.setAttribute("aria-pressed",x===b));for(const r of document.querySelectorAll("#trips tr[data-k]"))r.hidden=kind!=="all"&&r.dataset.k!==kind;bar.max=trips.length;go(trips.length);label();wake()});
 // 끌어서 돌리기. 휴대폰에서 위아래로 밀면 페이지가 그대로 움직인다
 let grab=null;
 box.onpointerdown=e=>{if(e.button)return;grab=[e.clientX,e.clientY,cam.lo,cam.la];box.setPointerCapture(e.pointerId)};
-box.onpointermove=e=>{if(!grab)return;const dx=e.clientX-grab[0],dy=e.clientY-grab[1];if(!manual&&hypot(dx,dy)<4)return;touched=manual=true;if(playing){playing=false;say()}box.classList.add("drag");const k=1/D/cam.R;cam.lo=grab[2]-dx*k;cam.la=max(-75,min(75,grab[3]+dy*k));layout(cam);if(!live)requestAnimationFrame(()=>live||draw())};
+box.onpointermove=e=>{if(!grab)return;const dx=e.clientX-grab[0],dy=e.clientY-grab[1];if(!manual&&hypot(dx,dy)<4)return;touched=manual=true;paused=false;if(playing){playing=false;say()}box.classList.add("drag");const k=1/D/cam.R;cam.lo=grab[2]-dx*k;cam.la=max(-75,min(75,grab[3]+dy*k));layout(cam);if(!live)requestAnimationFrame(()=>live||draw())};
 box.onpointerup=box.onpointercancel=()=>{grab=null;box.classList.remove("drag")};
 $("trips").hidden=false;paint();pick("all");cur=trips.length;bar.max=trips.length;size();say();new ResizeObserver(()=>{if(box.clientWidth!==W||box.clientHeight!==H)size()}).observe(box);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{paint();draw()});
-if(!calm)new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>touched||start(),900)}},{threshold:.6}).observe(box);
+// 지도가 절반쯤 보이면 재생하고, 거의 안 보이면 멈췄다가 다시 보일 때 이어서 재생한다
+let begin=0,began=false;
+new IntersectionObserver(es=>{const v=es.at(-1).intersectionRatio;clearTimeout(begin);
+  if(v>=.5){if(paused){paused=false;playing=true;say();wake()}else if(!calm&&!began&&!touched)begin=setTimeout(()=>{if(!touched){began=true;start()}},600)}
+  else if(v<.2&&playing){playing=false;paused=true;say()}},{threshold:[0,.2,.5]}).observe(box);
 })();
